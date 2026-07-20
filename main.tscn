@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dgcrmyndcxbje"]
+
+[node name="Root" type="Label" unique_id=1274190915]
+offset_left = 180.0
+offset_top = 240.0
+offset_right = 780.0
+offset_bottom = 320.0
+text = "Godot MCP POC
+
+1) Keep this running (Play from the editor)
+2) From Claude Code, call the ping_game tool"
+horizontal_alignment = 1
+vertical_alignment = 1

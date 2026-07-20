@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "godot-mcp": {
+      "command": "godot-mcp",
+      "env": {
+        "GODOT_MCP_BRIDGE_PORT": "6511"
+      }
+    }
+  }
+}

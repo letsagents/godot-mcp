@@ -1,0 +1,73 @@
+name: Release
+
+# ─────────────────────────────────────────────────────────────────────
+# 打 GitHub Release(publish)→ 自动双发:
+#   job npm-publish → 发布 @letsagents/godot-mcp 到 npm 中央仓库
+#   job assetlib    → 向 Godot Asset Library 提交新版本 edit(等人审)
+# 两个 job 并行,互不依赖,一个失败不影响另一个。
+#
+# 首次发布前必做(repo Settings → Secrets and variables → Actions):
+#   Secrets  : NPM_TOKEN            (npmjs.com 的 automation token)
+#              ASSETLIB_USERNAME    (godotengine.org 账号)
+#              ASSETLIB_PASSWORD    (godotengine.org 密码)
+#   Variables: ASSETLIB_ASSET_ID    (首次网页手动提交 AssetLib 过审后拿到;
+#                                    未配则 assetlib job 自动 skip,不影响 npm)
+# ─────────────────────────────────────────────────────────────────────
+on:
+  release:
+    types: [published]
+
+jobs:
+  # ── Job 1: npm 发布 ─────────────────────────────────────────────────
+  npm-publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: https://registry.npmjs.org
+
+      - name: Install & Build
+        run: cd mcp-server && npm ci && npm run build
+
+      - name: Verify version matches release tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          cd mcp-server
+          TAG_VER="${RELEASE_TAG#v}"                       # v1.0.0 -> 1.0.0
+          PKG_VER=$(node -p "require('./package.json').version")
+          echo "Release tag: $RELEASE_TAG (→ $TAG_VER) | package.json: $PKG_VER"
+          if [ "$TAG_VER" != "$PKG_VER" ]; then
+            echo "::error::Release tag 与 package.json version 不一致,请对齐后再发"
+            exit 1
+          fi
+
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: cd mcp-server && npm publish --access public
+
+  # ── Job 2: Godot Asset Library 提交 ─────────────────────────────────
+  # 首次必须在网页手动提交并过审拿到 asset id,然后在 repo Variables 配
+  # ASSETLIB_ASSET_ID,此 job 才会运行。在此之前自动跳过。
+  assetlib:
+    name: Submit to Godot Asset Library
+    if: ${{ vars.ASSETLIB_ASSET_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Submit new version edit
+        uses: deep-entertainment/godot-asset-lib-action@v0.4.0
+        with:
+          username: ${{ secrets.ASSETLIB_USERNAME }}
+          password: ${{ secrets.ASSETLIB_PASSWORD }}
+          assetId: ${{ vars.ASSETLIB_ASSET_ID }}
+          assetTemplate: .github/asset-template.json.hb

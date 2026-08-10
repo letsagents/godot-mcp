@@ -30,10 +30,7 @@
   },
   "files": [
     "server.js",
-    "server.ts",
-    "lsp_client.js",
-    "lsp_client.ts",
-    "tsconfig.json"
+    "lsp_client.js"
   ],
   "scripts": {
     "start": "tsx server.ts",

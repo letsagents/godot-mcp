@@ -36,6 +36,7 @@ const DEFAULT_BRIDGE_PORT := 6510  # fallback; overridden by _resolve_bridge_por
 # plugin ships as a single addons/godot-mcp/ folder.
 const _AUTOLOAD_NAME := "McpRuntime"
 const _AUTOLOAD_PATH := "res://addons/godot-mcp/mcp_runtime.gd"
+const McpLog = preload("res://addons/godot-mcp/mcp_log.gd")  # shared VERBOSE switch + McpLog.log() (see mcp_log.gd)
 
 # Untyped on purpose: McpDebugger extends EditorDebuggerPlugin (a RefCounted,
 # NOT a Node), while McpBridge and ErrorCollector are Nodes — they reference
@@ -128,7 +129,7 @@ func _register_autoload() -> void:
 	ProjectSettings.set_setting(key, wanted)
 	ProjectSettings.save()
 	_owns_autoload = true
-	print("[godot-mcp] registered autoload %s -> %s" % [_AUTOLOAD_NAME, _AUTOLOAD_PATH])
+	McpLog.log("[godot-mcp] registered autoload %s -> %s" % [_AUTOLOAD_NAME, _AUTOLOAD_PATH])
 
 
 # Remove the autoload we registered. Only acts if _owns_autoload (so disabling
@@ -140,7 +141,7 @@ func _unregister_autoload() -> void:
 	ProjectSettings.clear("autoload/" + _AUTOLOAD_NAME)
 	ProjectSettings.save()
 	_owns_autoload = false
-	print("[godot-mcp] unregistered autoload %s" % _AUTOLOAD_NAME)
+	McpLog.log("[godot-mcp] unregistered autoload %s" % _AUTOLOAD_NAME)
 
 
 # Resolve the bridge TCP port (highest priority wins):

@@ -27,6 +27,7 @@ extends EditorDebuggerPlugin
 # unprefixed messages that _capture can never reach.
 
 const McpWire = preload("res://addons/godot-mcp/mcp_wire.gd")
+const McpLog = preload("res://addons/godot-mcp/mcp_log.gd")  # shared VERBOSE switch + McpLog.log() (see mcp_log.gd)
 
 var bridge  # McpBridge (mcp_bridge.gd), set by plugin.gd. Untyped (cross-script ref).
 var collector  # ErrorCollector (error_collector.gd), set by plugin.gd.
@@ -55,7 +56,7 @@ func _capture(message: String, data: Array, session_id: int) -> bool:
 
 func _setup_session(session_id: int) -> void:
 	_active_session_id = session_id
-	print("[godot-mcp] debug session ready: id=%d" % session_id)
+	McpLog.log("[godot-mcp] debug session ready: id=%d" % session_id)
 	_connect_error_sniffer(session_id)
 	_replay_breakpoints(session_id)
 
@@ -95,7 +96,7 @@ func _connect_error_sniffer(session_id: int) -> void:
 	# new subprocess never receives it) and _ready runs straight through.
 	if sed.has_signal("started") and not sed.is_connected("started", _on_debugger_started):
 		sed.connect("started", _on_debugger_started)
-	print("[godot-mcp] debug_data sniffer connected (session %d, sed=%s)" % [session_id, sed.get_class()])
+	McpLog.log("[godot-mcp] debug_data sniffer connected (session %d, sed=%s)" % [session_id, sed.get_class()])
 
 
 # ScriptEditorDebugger.debug_data(msg, data) — fires for every inbound message.
@@ -236,7 +237,7 @@ func _replay_breakpoints(session_id: int) -> void:
 		return
 	for bp in _breakpoints:
 		session.send_message("breakpoint", [String(bp.get("file", "")), int(bp.get("line", 0)), true])
-	print("[godot-mcp] replayed %d breakpoint(s) to new session" % _breakpoints.size())
+	McpLog.log("[godot-mcp] replayed %d breakpoint(s) to new session" % _breakpoints.size())
 
 
 # ScriptEditorDebugger "started" signal — fires when a game connects (Play), right
@@ -244,7 +245,7 @@ func _replay_breakpoints(session_id: int) -> void:
 # edge-detects session-active transitions (sync_breakpoints_to_game) as the
 # reliable sync. This handler is kept + logged to confirm whether it fires.
 func _on_debugger_started() -> void:
-	print("[godot-mcp] started signal fired (breakpoints=%d)" % _breakpoints.size())
+	McpLog.log("[godot-mcp] started signal fired (breakpoints=%d)" % _breakpoints.size())
 	if not _breakpoints.is_empty():
 		_replay_breakpoints(_active_session_id)
 
@@ -262,7 +263,7 @@ func sync_breakpoints_to_game() -> void:
 		return
 	for bp in _breakpoints:
 		session.send_message("breakpoint", [String(bp.get("file", "")), int(bp.get("line", 0)), true])
-	print("[godot-mcp] synced %d breakpoint(s) to live game session" % _breakpoints.size())
+	McpLog.log("[godot-mcp] synced %d breakpoint(s) to live game session" % _breakpoints.size())
 
 
 # Ask the running game for its scene tree. The game's built-in SceneDebugger

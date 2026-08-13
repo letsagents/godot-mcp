@@ -21,16 +21,17 @@ extends Node
 const _SHOT_MAX_WIDTH := 1024
 const _SHOT_JPEG_QUALITY := 0.85
 const _TEMP_KEEP := 20  # rolling window: keep the N most recent mcp_* temp files
+const McpLog = preload("res://addons/godot-mcp/mcp_log.gd")  # shared VERBOSE switch + McpLog.log() (see mcp_log.gd)
 
 
 func _ready() -> void:
 	if EngineDebugger.is_active():
 		EngineDebugger.register_message_capture("mcp", _capture)
-		print("[mcp-runtime] registered mcp: capture")
+		McpLog.log("[mcp-runtime] registered mcp: capture")
 	else:
 		# Game not launched under the debugger (e.g. exported build):
 		# the debugger singleton is absent, nothing to register.
-		print("[mcp-runtime] debugger inactive — mcp capture not registered")
+		McpLog.log("[mcp-runtime] debugger inactive — mcp capture not registered")
 
 
 func _capture(message: String, data: Array) -> bool:

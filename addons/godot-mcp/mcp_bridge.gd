@@ -30,6 +30,7 @@ const _EVAL_TIMEOUT_MS := 30000  # expression eval (esp. with method calls) can 
 const _BREAKPOINT_WAIT_MS := 60000  # wait_for_breakpoint: a breakpoint may take long to hit, or never
 const _STEP_WAIT_MS := 15000  # step_*/break: usually quick, but a return/end may mean no next debug_enter
 const _DEBUG_CMD_MS := 10000  # get_stack_dump / get_frame_vars / continue / evaluate while paused (fast replies)
+const McpLog = preload("res://addons/godot-mcp/mcp_log.gd")  # shared VERBOSE switch + McpLog.log() (see mcp_log.gd)
 
 var _server := TCPServer.new()
 var _peer: StreamPeerTCP = null
@@ -56,7 +57,7 @@ func start() -> void:
 	if err != OK:
 		push_error("[godot-mcp] bridge: failed to listen on 127.0.0.1:%d (err=%d)" % [port, err])
 		return
-	print("[godot-mcp] bridge listening on 127.0.0.1:%d" % port)
+	McpLog.log("[godot-mcp] bridge listening on 127.0.0.1:%d" % port)
 
 
 func stop() -> void:
@@ -81,21 +82,21 @@ func _process(delta: float) -> void:
 	# single-client, so the new connection always wins.
 	if _server.is_connection_available():
 		if _peer != null:
-			print("[godot-mcp] mcp server reconnecting — dropping previous peer")
+			McpLog.log("[godot-mcp] mcp server reconnecting — dropping previous peer")
 			_peer.disconnect_from_host()
 			_peer = null
 			_pending.clear()  # drop in-flight game calls from the dead client
 			_recv.clear()
 		_peer = _server.take_connection()
 		_recv.clear()
-		print("[godot-mcp] mcp server connected")
+		McpLog.log("[godot-mcp] mcp server connected")
 
 	if _peer == null:
 		return
 
 	var status := _peer.get_status()
 	if status == StreamPeerTCP.STATUS_NONE or status == StreamPeerTCP.STATUS_ERROR:
-		print("[godot-mcp] mcp server disconnected")
+		McpLog.log("[godot-mcp] mcp server disconnected")
 		_peer = null
 		return
 

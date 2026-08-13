@@ -16,7 +16,7 @@ if errorlevel 1 ( popd & exit /b 1 )
 popd
 
 echo === 2. Syntax-check all addon .gd ===
-for %%f in (mcp_runtime mcp_debugger mcp_bridge mcp_assets output_collector plugin error_collector mcp_wire) do (
+for %%f in (mcp_runtime mcp_debugger mcp_bridge mcp_assets output_collector plugin error_collector mcp_wire mcp_log) do (
 	echo   %%f.gd
 	"%GODOT%" --headless --path "%ROOT%" --check-only --script "res://addons/godot-mcp/%%f.gd"
 	if errorlevel 1 exit /b 1

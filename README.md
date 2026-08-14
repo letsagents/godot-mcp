@@ -106,7 +106,7 @@ npm install -g @letsagents/godot-mcp
 
 ### 3. Configure your MCP client
 
-Standard MCP server over stdio, supporting Claude Code / Cursor / Cline / Codex, etc. For the per-client config (Claude `.mcp.json` / Cursor `.cursor/mcp.json` / Codex `config.toml`) and `GODOT_MCP_BRIDGE_PORT` port notes, see [`mcp-server/README.md`](mcp-server/README.md).
+Standard MCP server over stdio, supporting Claude Code / Codex / DeepSeek Harness. For the per-client config (Claude `.mcp.json` / Codex `config.toml` / DeepSeek Harness `cordis.yml`) and `GODOT_MCP_BRIDGE_PORT` port notes, see [`mcp-server/README.md`](mcp-server/README.md).
 
 ### 4. Run
 

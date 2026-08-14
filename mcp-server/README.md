@@ -4,7 +4,7 @@
 
 > MCP server that gives AI clients **runtime feedback from Godot** — errors / scene tree / node properties / screenshots — so the AI can self-correct.
 
-This package is the **server half** of **Godot MCP Bridge**. It bridges any MCP client (Claude Code, Cursor, Cline, Codex CLI, …) to the Godot editor's built-in debug protocol.
+This package is the **server half** of **Godot MCP Bridge**. It bridges your MCP client (Claude Code, Codex, DeepSeek Harness) to the Godot editor's built-in debug protocol.
 
 > 📦 This is the **server only**. The **Godot editor plugin** is a separate install — see [Prerequisites](#prerequisites).
 >
@@ -37,7 +37,17 @@ Standard MCP server over stdio. Set `GODOT_MCP_BRIDGE_PORT` to match the plugin'
 }
 ```
 
-**Cursor** (`.cursor/mcp.json`) and **Cline** (`cline_mcp_settings.json`) — identical JSON shape to the above.
+**DeepSeek Harness** — add to the `cordis.yml` composition file in your workspace (the directory where you run `dsh`):
+```yaml
+- id: mcp-godot
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: godot
+    transport: stdio
+    command: godot-mcp
+    env:
+      GODOT_MCP_BRIDGE_PORT: '6510'
+```
 
 **Codex CLI** (`~/.codex/config.toml`, TOML, stdio only):
 ```toml

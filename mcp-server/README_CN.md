@@ -4,7 +4,7 @@
 
 > 让 AI 客户端拿到 Godot **运行时反馈**(错误 / 场景树 / 节点属性 / 截图)的 MCP server。
 
-本包是 **Godot MCP Bridge** 的 **server 部分**。它在任意 MCP 客户端(Claude Code / Cursor / Cline / Codex CLI …)和 Godot 编辑器的内置 debug 协议之间做桥接。
+本包是 **Godot MCP Bridge** 的 **server 部分**。它在 MCP 客户端(Claude Code / Codex / DeepSeek Harness)和 Godot 编辑器的内置 debug 协议之间做桥接。
 
 > 📦 本包**只是 server**。**Godot 编辑器插件**需要另外安装 —— 见下方[前置条件](#前置条件)。
 >
@@ -37,7 +37,17 @@ npm install -g @letsagents/godot-mcp
 }
 ```
 
-**Cursor**(`.cursor/mcp.json`)、**Cline**(`cline_mcp_settings.json`):JSON 和上面完全一致(相同 shape)。
+**DeepSeek Harness** —— 加到工作区(运行 `dsh` 的目录)的 `cordis.yml` 组合文件:
+```yaml
+- id: mcp-godot
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: godot
+    transport: stdio
+    command: godot-mcp
+    env:
+      GODOT_MCP_BRIDGE_PORT: '6510'
+```
 
 **Codex CLI**(`~/.codex/config.toml`,TOML,仅 stdio):
 ```toml

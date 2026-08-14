@@ -20,7 +20,7 @@ addons/godot-mcp/        # Godot editor 插件(GDScript, @tool)
 mcp-server/server.ts    # MCP server(TypeScript);暴露工具给 MCP 客户端,转发到 bridge(改完 npm run build)
 tests/                  # 测试:gdscript/ 单元(run_all.gd 入口)+ e2e/ 大模型驱动 case + assets/ 测试素材
 check.sh / check.bat    # 本地一键 CI:build server + 语法检查所有 .gd + run_all.gd 单测(LF/CRLF 各自正确)
-.mcp.json(.example)     # MCP 客户端配置模板(Claude Code 用 .mcp.json,不进 git;.example 是模板,command: godot-mcp + GODOT_MCP_BRIDGE_PORT 匹配 bridge 端口;Cursor/Cline/Codex 配置见 README)
+.mcp.json               # MCP 客户端配置(Claude Code 用,进 git;command: godot-mcp + GODOT_MCP_BRIDGE_PORT 匹配 bridge 端口;Codex / DeepSeek Harness 配置见 mcp-server/README)
 docs/                   # 深度文档(架构 / 工具 / 加工具 / 踩坑)
 project.godot + main.tscn  # dev 测试项目(测插件用)
 ```

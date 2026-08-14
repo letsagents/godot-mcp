@@ -106,7 +106,7 @@ npm install -g @letsagents/godot-mcp
 
 ### 3. 配置你的 MCP 客户端
 
-标准 MCP server(stdio),支持 Claude Code / Cursor / Cline / Codex 等。各客户端的具体配置(Claude `.mcp.json` / Cursor `.cursor/mcp.json` / Codex `config.toml`)和 `GODOT_MCP_BRIDGE_PORT` 端口说明,详见 [`mcp-server/README.md`](mcp-server/README.md)。
+标准 MCP server(stdio),支持 Claude Code / Codex / DeepSeek Harness。各客户端的具体配置(Claude `.mcp.json` / Codex `config.toml` / DeepSeek Harness `cordis.yml`)和 `GODOT_MCP_BRIDGE_PORT` 端口说明,详见 [`mcp-server/README.md`](mcp-server/README.md)。
 
 ### 4. 跑起来
 

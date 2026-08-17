@@ -88,7 +88,7 @@ AI 写 Godot 代码 → 运行游戏 → 拿到**运行时反馈** → 据此改
 
 ### 1. 装并启用 Godot 插件
 
-**推荐 — Godot AssetLib**:Godot 编辑器 → **AssetLib** 标签 → 搜 "Godot MCP Bridge" → **Install**,再 **Project Settings → Plugins** 勾选启用。(插件上架 AssetLib 后可用;上架前用手动方式。)
+**推荐 — Godot AssetLib**:Godot 编辑器 → **AssetLib** 标签 → 搜 "Godot MCP Bridge" → **Install**,再 **Project Settings → Plugins** 勾选启用。[商店页面](https://store.godotengine.org/asset/letsagents/godot-mcp-bridge/) —— 欢迎评分与评论。
 
 **手动 — zip 解压**:从 [Releases](releases) 下 `godot-mcp-<version>.zip`,解压到你的 Godot 项目根(zip 顶层即 `addons/godot-mcp/`,直接落到项目的 `addons/`),再勾选启用。
 

@@ -88,7 +88,7 @@ The loop above is "runtime observation" (watching state while the game runs). Wh
 
 ### 1. Install & enable the Godot plugin
 
-**Recommended — Godot AssetLib**: Godot editor → **AssetLib** tab → search "Godot MCP Bridge" → **Install**, then **Project Settings → Plugins** → enable. (Available once the plugin is listed on AssetLib; until then, use the manual method.)
+**Recommended — Godot AssetLib**: Godot editor → **AssetLib** tab → search "Godot MCP Bridge" → **Install**, then **Project Settings → Plugins** → enable. [Store page](https://store.godotengine.org/asset/letsagents/godot-mcp-bridge/) — ratings & reviews welcome.
 
 **Manual — zip extract**: download `godot-mcp-<version>.zip` from [Releases](releases), extract it into your Godot project root (the zip's top level is `addons/godot-mcp/`, landing directly in the project's `addons/`), then enable it.
 

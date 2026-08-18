@@ -283,7 +283,7 @@
 
 **想做的事**:断点命中在非主线程(`WorkerThreadPool` / `Thread`)时,step into/over/out 步进那个线程。
 
-**结论**:**Godot 4.7.1 引擎内部(C++)支持,但所有关键 API 都没 bind 到 GDScript,godot-mcp 作为纯 GDScript 插件无法实现。** ⚠️ **Godot 升级后此处必须重新核实** —— 若新版本给 `debug_data` 信号加了 thread_id 参数、或 bind 了 `send_message_threaded` / `select_thread`,本结论作废。
+**结论**:**Godot 4.7.1 引擎内部(C++)支持,但所有关键 API 都没 bind 到 GDScript,godot-mcp 作为纯 GDScript 插件无法实现。** ⚠️ **Godot 升级后此处必须重新核实** —— 若新版本给 `debug_data` 信号加了 thread_id 参数、或 bind 了 `send_message_threaded` / `select_thread`,本结论作废。✅ 4.7.2 已核对(维护版 57 项修复均为 bug fix,无 debugger/bind API 变化),结论沿用;下次核实 = 4.8。
 
 **根因(4.7.1 源码)**:
 - **读端(拿命中线程 thread_id)**:`ScriptEditorDebugger::_parse_message(msg, p_thread_id, data)` 参数里有 thread_id,但 `emit_signal("debug_data", msg, data)` 时**丢弃了**(`script_editor_debugger.cpp:984`);`breaked`/`stack_dump`/`stack_frame_vars`/`stack_frame_var` 信号**全部无 thread 参数`;`EditorDebuggerPlugin::_capture(message, data, session_id)` 也无 thread。→ GDScript 无法知道命中线程。
@@ -298,7 +298,7 @@
 
 **想做的事**:断点暂停时改某个函数 local 变量的值,继续跑看效果。
 
-**结论**:**Godot 4.7.1 没有任何写回暂停帧 local 变量的路径,纯 GDScript 插件无法实现** —— 连 Godot 自己的编辑器 Local 面板都改不了(伪对象 id=0)。⚠️ **Godot 升级后此处必须重新核实** —— 若新版本加了 `set_stack_frame_variable` 协议消息 / `ScriptLanguage::debug_set_stack_level_*` 虚函数,本结论作废。
+**结论**:**Godot 4.7.1 没有任何写回暂停帧 local 变量的路径,纯 GDScript 插件无法实现** —— 连 Godot 自己的编辑器 Local 面板都改不了(伪对象 id=0)。⚠️ **Godot 升级后此处必须重新核实** —— 若新版本加了 `set_stack_frame_variable` 协议消息 / `ScriptLanguage::debug_set_stack_level_*` 虚函数,本结论作废。✅ 4.7.2 已核对(维护版 57 项修复均为 bug fix,无协议/bind API 变化),结论沿用;下次核实 = 4.8。
 
 **根因(4.7.1 源码,三层全缺)**:
 - **协议层**:stock debug 消息只有 13 个(`step`/`next`/`out`/`continue`/`break`/`get_stack_dump`/`get_stack_frame_vars`/`reload_scripts`/`reload_all_scripts`/`breakpoint`/`set_skip_breakpoints`/`set_ignore_error_breaks`/`evaluate`,`remote_debugger.cpp:459-618`),**没有任何 `set_*` 变量消息**。

@@ -2,7 +2,7 @@
 
 [English](README.md) | [中文](README_CN.md)
 
-This project's tests have three layers. The core goal is **cross-Godot-version compatibility verification** (4.7.1 → 4.8 / 4.9 …). When upgrading Godot, run the tests to see which features break due to API changes, and locate maintenance work fast.
+This project's tests have three layers. The core goal is **cross-Godot-version compatibility verification** (4.7 → 4.8 / 4.9 …). When upgrading Godot, run the tests to see which features break due to API changes, and locate maintenance work fast.
 
 ## Structure
 
@@ -25,7 +25,7 @@ Tests wire parsing (`SceneDebuggerTree` / `OutputError` / `SceneDebuggerObject`)
 
 ```bash
 # Re-run with a different Godot binary (change $GODOT_PATH or the binary name below)
-"$GODOT_PATH/Godot_v4.7.1-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/run_all.gd
+"$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/run_all.gd
 ```
 
 On failure it immediately tells you which parse/encode broke.
@@ -33,7 +33,7 @@ On failure it immediately tells you which parse/encode broke.
 **Regression script** (also under `tests/gdscript/`, but **not** in `run_all.gd`): `verify_slice_atlas.gd` — a regression test for the atlas-slice frame-misalignment bug (`_slice_atlas` used to derive grid coords from idx → now reads exact `frames[idx].frame`). It **depends on `tests/assets/`** (sheet PNG + atlas JSON) and does **pixel-level checks** (`attack_down[0]` == source region (0,448), ≠ `attack_left[0]`), so it's more integration-flavored and runs standalone:
 
 ```bash
-"$GODOT_PATH/Godot_v4.7.1-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/verify_slice_atlas.gd
+"$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/verify_slice_atlas.gd
 ```
 
 ### 2. End-to-end cases (semi-manual)

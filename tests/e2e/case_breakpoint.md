@@ -43,8 +43,8 @@ func _process(_delta: float) -> void:
 
 - **`_ready`(瞬间执行完)不适合 set→play→wait**:`started` 同步的断点消息到达 game 时,`_ready` 可能已经跑完(Godot 源码注释自嘲 *"Will arrive too late, how does the regular run work?"*,L436)。调试 `_ready` 用 `break_execution`(运行中主动暂停)或 play 后运行中 `set_breakpoint`(session active,立即发送)。持续执行代码(`_process`/事件/循环)set→play→wait 正常。
 - 多线程:MVP 只主线程(`_on_debug_data` 拿不到 thread_id)。
-- **多线程步进:Godot 4.7.1 不支持**(引擎层 — thread_id 信号丢弃 + `send_message` 固定主线程 + `_put_msg`/`debug_step` private 未 bind)。⚠️ 升级 Godot 要重查,见 `docs/pitfalls.md` #26。
-- **修改函数局部变量:Godot 4.7.1 不支持**(协议无 set 消息 + `ScriptLanguage` 无 set 虚函数 + editor 面板伪对象 id=0 假象)。**member / global / autoload 变量能改**(用 `set_node_property`,真实 ObjectID)。⚠️ 升级 Godot 要重查,见 `docs/pitfalls.md` #27。
+- **多线程步进:Godot 4.7.x 不支持**(引擎层 — thread_id 信号丢弃 + `send_message` 固定主线程 + `_put_msg`/`debug_step` private 未 bind)。⚠️ 4.7.2 已核对(changelog 无 debugger API 变化);下个大版本要重查,见 `docs/pitfalls.md` #26。
+- **修改函数局部变量:Godot 4.7.x 不支持**(协议无 set 消息 + `ScriptLanguage` 无 set 虚函数 + editor 面板伪对象 id=0 假象)。**member / global / autoload 变量能改**(用 `set_node_property`,真实 ObjectID)。⚠️ 4.7.2 已核对(changelog 无协议 API 变化);下个大版本要重查,见 `docs/pitfalls.md` #27。
 - `stack_frame_var.value` >1MiB 静默截断为 nil(标 `truncated`)。
 
 ## 边界验证

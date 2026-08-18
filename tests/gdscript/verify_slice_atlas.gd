@@ -4,7 +4,7 @@ extends SceneTree
 # sliced at wrong grid coords when tags had differing frame counts).
 #
 # Run from project root:
-#   "D:/Godot/Godot_v4.7.1-stable_win64_console.exe" --headless --script res://tests/gdscript/verify_slice_atlas.gd
+#   "D:/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --script res://tests/gdscript/verify_slice_atlas.gd
 #
 # It re-runs the fixed slice, then proves correctness three ways:
 #   1. slice returns no error + 12 animations

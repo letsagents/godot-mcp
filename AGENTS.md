@@ -99,14 +99,14 @@ project.godot + main.tscn  # dev 测试项目(测插件用)
 22. **⚠️ `stop_scene`/`play_scene` 必须用 `call_deferred`** → 同步调 `EditorInterface.stop/play_*_scene` 在 `_process` 栈上改 SceneTree(`hide_bottom_panel` + 关浮动 Window)→ use-after-free → **editor SIGSEGV(进程崩)**。和 `reload_plugin` 同坑(`mcp_assets.gd:274` 先例已用 call_deferred,stop/play 漏改)。见 pitfalls #22。
 23. **⚠️ `_setup_session` 在 4.7.1 Play 时不触发** → 只 editor 启动 / 插件注册时触发一次(`create_session` 只在新建 debugger tab `editor_debugger_node.cpp:151` / `add_debugger_plugin :935` 时调;Play 时 game 连**现有** debugger 不新建 session)。断点重放 / per-Play 初始化**别挂 `_setup_session`**。见 pitfalls #23。
 24. **✅ per-Play 同步挂 `ScriptEditorDebugger` 的 `started` 信号** → game 连接 `set_pid` 后 emit(`script_editor_debugger.cpp:436`),早于 main loop。在 `_connect_error_sniffer` 里 `sed.connect("started", _on_debugger_started)`;备份:bridge `_process` 边沿检测 `has_active_session()` inactive→active → `sync_breakpoints_to_game()`。⚠️ 断点 `_ready` 同步可能来不及(见 pitfalls #25);`EditorDebuggerNode.set_breakpoint` 没 bind GDScript 走不通,`ScriptEditorDebugger.set_breakpoint` 内部即 `_put_msg`,与 `send_message` 等价;断点 `file` 必须 `res://`,payload `[file,line,enabled]` file 在前。见 pitfalls #24。
-25. **🚫 多线程步进 + 修改局部变量:Godot **4.7.1** 引擎不支持,插件层做不了** → 多线程:thread_id 信号丢弃(`script_editor_debugger.cpp:984`)+ `send_message` 固定主线程 + `_put_msg`/`debug_step` private 未 bind(pitfalls #26);修改 local:协议无 set 消息 + 接口无 set 虚函数 + editor 面板伪对象 id=0 假象(member/global 能改用 `set_node_property`,pitfalls #27)。⚠️ **Godot 升级后必须重查**(新版若 bind thread API / 加 set 协议消息则作废)。
+25. **🚫 多线程步进 + 修改局部变量:Godot **4.7.1** 引擎不支持,插件层做不了** → 多线程:thread_id 信号丢弃(`script_editor_debugger.cpp:984`)+ `send_message` 固定主线程 + `_put_msg`/`debug_step` private 未 bind(pitfalls #26);修改 local:协议无 set 消息 + 接口无 set 虚函数 + editor 面板伪对象 id=0 假象(member/global 能改用 `set_node_property`,pitfalls #27)。⚠️ **Godot 升级后必须重查**(新版若 bind thread API / 加 set 协议消息则作废)。4.7.2 已重查:纯 bug fix 维护版(57 项修复均无 debugger/bind API 变化),结论沿用;下次重查 = 4.8。
 
 ## 验证流程(每次改完代码)
 
 **一键自检**(编译 server + 语法检查所有 .gd + 单元测试,改完代码先跑):
 ```bash
-GODOT="$GODOT_PATH/Godot_v4.7.1-stable_win64_console.exe" ./check.sh        # Linux/macOS(LF)
-set "GODOT=%GODOT_PATH%\Godot_v4.7.1-stable_win64_console.exe" && check.bat   # Windows(CRLF)
+GODOT="$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe" ./check.sh        # Linux/macOS(LF)
+set "GODOT=%GODOT_PATH%\Godot_v4.7.2-stable_win64_console.exe" && check.bat   # Windows(CRLF)
 ```
 ⚠️ check.sh 必须 LF、check.bat 必须 CRLF,别交叉用(换行符错脚本会跑挂)。
 
@@ -117,7 +117,7 @@ set "GODOT=%GODOT_PATH%\Godot_v4.7.1-stable_win64_console.exe" && check.bat   # 
 
 **启动 editor(AI 自动,不用手动开 + 不用说"已打开")**:
 ```bash
-"$GODOT_PATH/Godot_v4.7.1-stable_win64_console.exe" --path "E:/WorkSpace/godot-mcp" -e   # 配 run_in_background
+"$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe" --path "E:/WorkSpace/godot-mcp" -e   # 配 run_in_background
 ```
 - `--path <项目目录>` + `-e`(=`--editor`):打开**编辑器**(非运行游戏)。console 版后台跑(能看插件 print/error,排查 @tool 红线 #10);日常可用 GUI 版(同目录无 `_console` 后缀的可执行,无控制台窗口)。
 - **editor 一开即就绪(三件自动)**:`project.godot` 已 `enabled` godot-mcp → 插件自动启用 → bridge 自动 listen 6510 → server.ts 自动重连(不用手动重连)。
@@ -148,8 +148,8 @@ set "GODOT=%GODOT_PATH%\Godot_v4.7.1-stable_win64_console.exe" && check.bat   # 
 
 ## 环境
 
-- Godot 安装目录:`$GODOT_PATH`(如 `D:\Godot`,全局环境变量,配好重启终端生效);可执行:`$GODOT_PATH/Godot_v4.7.1-stable_win64_console.exe`(版本号随 Godot,升级改 AGENTS.md 对应处)
-- Godot 源码(参考):`E:/GameEngine/godot-4.7.1-stable`
+- Godot 安装目录:`$GODOT_PATH`(如 `D:\Godot`,全局环境变量,配好重启终端生效);可执行:`$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe`(版本号随 Godot,升级改 AGENTS.md 对应处)
+- Godot 源码(参考):`E:/GameEngine/godot-4.7.2-stable`(⚠️ 文档/注释内的源码行号多为 4.7.1 时标注,4.7.2 纯 bug fix 行号可能小幅漂移,以符号名搜索为准)
 - 用户 Godot 是**中文界面**
 - **端口与多 editor 隔离**:bridge 的 TCP 端口可配,解析在 `plugin.gd::_resolve_bridge_port`(优先级:env `GODOT_MCP_BRIDGE_PORT` > `ProjectSettings godot_mcp/bridge_port` > 默认 `6510`)。`server.ts` 读同名 env 决定连哪个端口。**多 editor 并行**(如本项目 dev `6511` + 真实游戏项目 `6510`):每个项目在 `project.godot` 设不同 `[godot_mcp] bridge_port`,各自的 MCP 客户端配置(Claude Code 用 `.mcp.json`)用匹配的 `GODOT_MCP_BRIDGE_PORT` env。⚠️ bridge 是**单 client**(新连接抢占旧 peer,红线 21),一个端口同一时刻只服务一个客户端。
 

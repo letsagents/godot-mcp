@@ -2,7 +2,7 @@
 
 [English](README.md) | [中文](README_CN.md)
 
-本项目测试分三层,核心目标是**跨 Godot 版本兼容性验证**(4.7.1 → 4.8 / 4.9 ...)。
+本项目测试分三层,核心目标是**跨 Godot 版本兼容性验证**(4.7 → 4.8 / 4.9 ...)。
 升级 Godot 时跑一遍测试,看哪些功能因 API 变化而挂,快速定位维护。
 
 ## 结构
@@ -26,7 +26,7 @@ tests/
 
 ```bash
 # 换 Godot 二进制就重跑(改 $GODOT_PATH 或下面的二进制名)
-"$GODOT_PATH/Godot_v4.7.1-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/run_all.gd
+"$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/run_all.gd
 ```
 
 失败立即定位"哪个解析/编码挂了"。
@@ -34,7 +34,7 @@ tests/
 **回归脚本**(也放 `tests/gdscript/`,但**不进 `run_all.gd`**):`verify_slice_atlas.gd` —— atlas slice 帧错位 bug(`_slice_atlas` 旧用 idx 推网格 → 改读 `frames[idx].frame` 精确坐标)的回归测试。**依赖 `tests/assets/` 素材**(sheet PNG + atlas JSON),且做**像素级核对**(`attack_down[0]` == 源图 (0,448) 区域、≠ `attack_left[0]`),性质偏集成,所以独立跑:
 
 ```bash
-"$GODOT_PATH/Godot_v4.7.1-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/verify_slice_atlas.gd
+"$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe" --path . --headless --script res://tests/gdscript/verify_slice_atlas.gd
 ```
 
 ### 2. 端到端 case(半自动)

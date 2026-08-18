@@ -30,6 +30,10 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed:
 		last_event = "mouse:%d@%s" % [event.button_index, event.position]
 		print("got %s" % last_event)
+
+# 步骤3的验证 helper(Input 类静态方法不在 Expression 白名单,走 call_node_method)
+func is_accept_pressed() -> bool:
+	return Input.is_action_pressed("ui_accept")
 ```
 `res://test_input.tscn`(Root: Node,挂 test_input.gd),用 `play_scene(mode="custom", scene_path="res://test_input.tscn")`。
 
@@ -48,8 +52,8 @@ func _input(event: InputEvent) -> void:
 
 ### 3. action 切状态(不触发 _input)
 **调用**:`simulate_input(event={type:"action", action:"ui_accept", pressed:true})`。
-**预期**:`{injected:"action"}`。⚠️ **不触发 _input**(console 无新 `got`,因为 `Input.action_press` 不产生事件)。`eval(code="Input.is_action_pressed(\"ui_accept\")")` == `true`。
-**再调用**:`simulate_input(event={type:"action", action:"ui_accept", pressed:false})` → eval `is_action_pressed` == `false`。
+**预期**:`{injected:"action"}`。⚠️ **不触发 _input**(console 无新 `got`,因为 `Input.action_press` 不产生事件)。验证状态:**不能**用 `eval(code="Input.is_action_pressed(...)")` —— `Input` 是类静态方法不在 Expression 白名单(报 `self can't be used...`,同 case_await_condition 的 `Time.get_ticks_msec()` 教训);给 demo 脚本加 helper(如 `func is_accept_pressed() -> bool: return Input.is_action_pressed("ui_accept")`),用 `call_node_method` 调它 == `true`。
+**再调用**:`simulate_input(event={type:"action", action:"ui_accept", pressed:false})` → helper == `false`。
 
 ### 4. tap(完整按下抬起)= 两次调用
 **调用**:`simulate_input(event={type:"key", keycode:65, pressed:true})` (KEY_A) → `eval` `last_event`=="key:65"
@@ -60,7 +64,7 @@ func _input(event: InputEvent) -> void:
 **调用**:`simulate_input(event={type:"key"})` (缺 keycode)。
 **预期**:error "key event requires keycode or physical_keycode"。
 **调用**:`simulate_input(event={type:"unknown"})`。
-**预期**:error "unknown input type: unknown (expected key/mouse_button/action)"。
+**预期**:在 **server.ts 的 zod 枚举校验层**就被拒(Input validation error: expected one of "key"|"mouse_button"|"action"),到不了 game 侧的 "unknown input type" 分支(game 侧兜底仍在,防非 MCP 客户端直调 bridge)。
 
 ## 跨版本关注点
 

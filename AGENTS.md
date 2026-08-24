@@ -149,7 +149,7 @@ set "GODOT=%GODOT_PATH%\Godot_v4.7.2-stable_win64_console.exe" && check.bat   # 
 ## 环境
 
 - Godot 安装目录:`$GODOT_PATH`(如 `D:\Godot`,全局环境变量,配好重启终端生效);可执行:`$GODOT_PATH/Godot_v4.7.2-stable_win64_console.exe`(版本号随 Godot,升级改 AGENTS.md 对应处)
-- Godot 源码(参考):`E:/GameEngine/godot-4.7.2-stable`(⚠️ 文档/注释内的源码行号多为 4.7.1 时标注,4.7.2 纯 bug fix 行号可能小幅漂移,以符号名搜索为准)
+- Godot 源码(参考):本地 git 完整克隆的 godotengine/godot 仓库(路径因人而异,不在此写死,问用户或看会话记忆)。master 跟踪 upstream,要最新变更直接 `git pull`;查 4.7.x 精确行为可 checkout `4.7-stable` tag。⚠️ 文档/注释内的源码行号多为 4.7.1 时标注,master(4.8 dev) 比 4.7.2 漂移大,以符号名搜索为准
 - 用户 Godot 是**中文界面**
 - **端口与多 editor 隔离**:bridge 的 TCP 端口可配,解析在 `plugin.gd::_resolve_bridge_port`(优先级:env `GODOT_MCP_BRIDGE_PORT` > `ProjectSettings godot_mcp/bridge_port` > 默认 `6510`)。`server.ts` 读同名 env 决定连哪个端口。**多 editor 并行**(如本项目 dev `6511` + 真实游戏项目 `6510`):每个项目在 `project.godot` 设不同 `[godot_mcp] bridge_port`,各自的 MCP 客户端配置(Claude Code 用 `.mcp.json`)用匹配的 `GODOT_MCP_BRIDGE_PORT` env。⚠️ bridge 是**单 client**(新连接抢占旧 peer,红线 21),一个端口同一时刻只服务一个客户端。
 

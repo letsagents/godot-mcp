@@ -7,8 +7,7 @@ name: Release
 # 两个 job 并行,互不依赖,一个失败不影响另一个。
 #
 # 首次发布前必做(repo Settings → Secrets and variables → Actions):
-#   Secrets  : NPM_TOKEN            (npmjs.com 的 granular token:
-#                                    勾 Bypass 2FA + Read and write 发布权限)
+#   Secrets  : NPM_TOKEN            (npmjs.com 的 automation token)
 #              ASSETLIB_USERNAME    (godotengine.org 账号)
 #              ASSETLIB_PASSWORD    (godotengine.org 密码)
 #   Variables: ASSETLIB_ASSET_ID    (首次网页手动提交 AssetLib 过审后拿到;

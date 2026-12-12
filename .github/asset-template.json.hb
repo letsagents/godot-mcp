@@ -12,7 +12,7 @@
   "title": "Godot MCP Bridge",
   "description": "Let AI coding agents (Claude Code, Cursor, Codex, Gemini, ...) see Godot runtime feedback — errors, scene tree, node properties, screenshots, interactive breakpoints — and act on it, closing the AI self-correction loop. An MCP bridge over the Godot debug protocol + editor APIs.\n\nTwo parts: (1) this editor addon — copy addons/godot-mcp/ into your project; (2) npm package @letsagents/godot-mcp — 'npm install -g @letsagents/godot-mcp', the MCP server your AI client spawns. When installing from Asset Library, only check the addons/ folder.",
   "category_id": "5",
-  "godot_version": "4.7",
+  "godot_version": "4.8",
   "version_string": "{{ context.release.tag_name }}",
   "cost": "MIT",
   "download_provider": "GitHub",

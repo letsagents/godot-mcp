@@ -36,7 +36,7 @@ The loop above is "runtime observation" (watching state while the game runs). Wh
 
 > ⚠️ A breakpoint on `_ready` (set→play→wait) can race the sync (`_ready` runs instantly); persistent code (`_process` / events / loops) is fine — for `_ready`, use `break_execution`. See `docs/pitfalls.md` #25.
 >
-> ⚠️ Not supported at the engine level (all Godot **4.7.x** — checked against 4.7.2, no debugger API changes; re-check on the next major version): **multi-thread stepping**, **modifying function locals** (member / global / autoload vars can already be changed via `set_node_property`). See `docs/pitfalls.md` #26/#27.
+> ⚠️ Not supported at the engine level (Godot **4.8** — checked against 4.8 stable, no debugger API changes; re-check on the next major version): **multi-thread stepping**, **modifying function locals** (member / global / autoload vars can already be changed via `set_node_property`). See `docs/pitfalls.md` #26/#27.
 
 ---
 

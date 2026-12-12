@@ -84,7 +84,7 @@ Claude Code ←─stdio─→ server.ts ←─TCP:6510─→ [Godot editor] mcp_
 
 ## Transport 决策:debug 协议(非 socket)
 
-要点:debug 协议是 socket 的严格上位集——scene tree / 错误 / 双向命令全是现成的,socket 要全自造;且零侵入用户项目(只装 EditorPlugin),4.0→4.7 API 零破坏。
+要点:debug 协议是 socket 的严格上位集——scene tree / 错误 / 双向命令全是现成的,socket 要全自造;且零侵入用户项目(只装 EditorPlugin),4.0→4.8 API 零破坏。
 
 ## 设计哲学:组合架构(为什么不是单体)
 
@@ -107,7 +107,7 @@ Claude Code ←─stdio─→ server.ts ←─TCP:6510─→ [Godot editor] mcp_
 
 ## 版本兼容
 
-debug 协议 API(`EngineDebugger` / `EditorDebuggerPlugin` / `register_message_capture` / `_capture`)从 4.0 到 4.7 无 deprecation、无签名变化。插件用 GDScript 写(96.7% 版本兼容率),不用 C#/native。
+debug 协议 API(`EngineDebugger` / `EditorDebuggerPlugin` / `register_message_capture` / `_capture`)从 4.0 到 4.8 无 deprecation、无签名变化。插件用 GDScript 写(96.7% 版本兼容率),不用 C#/native。
 
 ## 安装(正式)
 

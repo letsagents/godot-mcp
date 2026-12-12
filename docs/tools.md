@@ -409,7 +409,7 @@ EngineDebugger.send_message("mcp:screenshot_result", [call_id, ProjectSettings.g
 
 **状态机核心(源码核实 `remote_debugger.cpp:444-650`)**:`continue` 等 `debug_exit`(跳循环 + 发 exit,自由跑);`step/next/out` 等**下一个 `debug_enter`**(跳循环发 exit → 执行 1 行 → 再 enter)。`get_stack_dump`/`get_stack_frame_vars`/`evaluate` 在循环内回复(不跳出,保持暂停)。
 
-**断点同步(per-Play,关键,pitfalls #23/#24)**:`set_breakpoint` 记录到 `_breakpoints`(Array);`play_scene` 后靠 `ScriptEditorDebugger` 的 **`started` 信号**(game 连接 `set_pid` 后 emit,`script_editor_debugger.cpp:436`)→ `_on_debugger_started` → `_replay_breakpoints` 发给新进程;bridge `_process` 边沿检测 `has_active_session()` inactive→active → `sync_breakpoints_to_game()` 作备份。⚠️ `_setup_session` 在 4.7.1 **Play 时不触发**(只 editor 启动 / 插件注册),断点重放**别挂它**。
+**断点同步(per-Play,关键,pitfalls #23/#24)**:`set_breakpoint` 记录到 `_breakpoints`(Array);`play_scene` 后靠 `ScriptEditorDebugger` 的 **`started` 信号**(game 连接 `set_pid` 后 emit,`script_editor_debugger.cpp:436`)→ `_on_debugger_started` → `_replay_breakpoints` 发给新进程;bridge `_process` 边沿检测 `has_active_session()` inactive→active → `sync_breakpoints_to_game()` 作备份。⚠️ `_setup_session` 在 4.8 **Play 时不触发**(只 editor 启动 / 插件注册),断点重放**别挂它**。
 
 **超时**:wait 60s / step+break 15s / 普通调试命令 10s;server.ts 的 `bridge.call` 加 `timeoutMs`(server 超时 > bridge 超时)。
 

@@ -67,7 +67,10 @@ class BridgeClient {
         sock.once("connect", () => {
           settled = true;
           this.socket = sock;
-          sock.on("data", (chunk) => this.onData(chunk));
+          // @types/node 26 types data as Buffer | string; normalize (no encoding set).
+          sock.on("data", (chunk) =>
+            this.onData(typeof chunk === "string" ? Buffer.from(chunk) : chunk)
+          );
           sock.on("close", () => this.onClose());
           sock.on("error", () => {
             /* post-connect errors are handled via 'close' */
@@ -189,7 +192,7 @@ async function ensureProjectRoot(): Promise<string> {
 
 const server = new McpServer({
   name: "godot-mcp",
-  version: "1.0.0",
+  version: "1.1.0",
 });
 
 server.registerTool(

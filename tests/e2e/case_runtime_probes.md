@@ -48,7 +48,7 @@
 
 **调用**:`get_console_output()`(默认 `clear=true`)
 
-**预期**(main.tscn,game 启动后):至少 1 行 —— 引擎启动 banner(`Godot Engine v4.7...` + `Vulkan ... - Forward+`,一条 print 含两行文本)。⚠️ 旧版预期的 `[mcp-runtime] registered mcp: capture` 在 2026-08-13 日志门控(`mcp_log.gd`,`VERBOSE=false` 发布静默)后**不再输出**,别等它。**main.tscn 本身无脚本**,但 game 进程启动时 Godot 引擎自己会 print banner(实测验证)。
+**预期**(main.tscn,game 启动后):至少 1 行 —— 引擎启动 banner(`Godot Engine v4.8...` + `Vulkan ... - Forward+`,一条 print 含两行文本)。⚠️ 旧版预期的 `[mcp-runtime] registered mcp: capture` 在 2026-08-13 日志门控(`mcp_log.gd`,`VERBOSE=false` 发布静默)后**不再输出**,别等它。**main.tscn 本身无脚本**,但 game 进程启动时 Godot 引擎自己会 print banner(实测验证)。
 
 **在"有 print 的 game"上验证抓取**(用户项目 / 给 main.tscn 加脚本):
 - game 脚本 `print("hello")` → `get_console_output()` → 含 `[log] hello`。

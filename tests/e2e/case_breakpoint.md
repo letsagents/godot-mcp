@@ -25,7 +25,7 @@ func _process(_delta: float) -> void:
 
 ## 同步机制(实测确认)
 
-`set_breakpoint` 后 `play_scene`,断点靠 **ScriptEditorDebugger 的 `started` 信号**同步给新 game 进程(game 连接、`set_pid` 之后 emit,`script_editor_debugger.cpp:436`)。⚠️ **`_setup_session` 在 4.7.1 只在 editor 启动 / 插件注册时触发一次,Play 时不再触发**(create_session 只在新建 debugger tab / add_debugger_plugin 时调,`editor_debugger_plugin.cpp:151/935`)—— 所以断点重放不能挂 `_setup_session`。bridge `_process` 的边沿检测(session inactive→active)是 `started` 不触发时的备份。
+`set_breakpoint` 后 `play_scene`,断点靠 **ScriptEditorDebugger 的 `started` 信号**同步给新 game 进程(game 连接、`set_pid` 之后 emit,`script_editor_debugger.cpp:436`)。⚠️ **`_setup_session` 在 4.8 只在 editor 启动 / 插件注册时触发一次,Play 时不再触发**(create_session 只在新建 debugger tab / add_debugger_plugin 时调,`editor_debugger_plugin.cpp:151/935`)—— 所以断点重放不能挂 `_setup_session`。bridge `_process` 的边沿检测(session inactive→active)是 `started` 不触发时的备份。
 
 ## 步骤(已全部实测命中)
 
@@ -43,8 +43,8 @@ func _process(_delta: float) -> void:
 
 - **`_ready`(瞬间执行完)不适合 set→play→wait**:`started` 同步的断点消息到达 game 时,`_ready` 可能已经跑完(Godot 源码注释自嘲 *"Will arrive too late, how does the regular run work?"*,L436)。调试 `_ready` 用 `break_execution`(运行中主动暂停)或 play 后运行中 `set_breakpoint`(session active,立即发送)。持续执行代码(`_process`/事件/循环)set→play→wait 正常。
 - 多线程:MVP 只主线程(`_on_debug_data` 拿不到 thread_id)。
-- **多线程步进:Godot 4.7.x 不支持**(引擎层 — thread_id 信号丢弃 + `send_message` 固定主线程 + `_put_msg`/`debug_step` private 未 bind)。⚠️ 4.7.2 已核对(changelog 无 debugger API 变化);下个大版本要重查,见 `docs/pitfalls.md` #26。
-- **修改函数局部变量:Godot 4.7.x 不支持**(协议无 set 消息 + `ScriptLanguage` 无 set 虚函数 + editor 面板伪对象 id=0 假象)。**member / global / autoload 变量能改**(用 `set_node_property`,真实 ObjectID)。⚠️ 4.7.2 已核对(changelog 无协议 API 变化);下个大版本要重查,见 `docs/pitfalls.md` #27。
+- **多线程步进:Godot 4.8 不支持**(引擎层 — thread_id 信号丢弃 + `send_message` 固定主线程 + `_put_msg`/`debug_step` private 未 bind)。✅ 4.8 已核对(4.8-stable 源码无 thread API 变化);下次重查 = 4.9,见 `docs/pitfalls.md` #26。
+- **修改函数局部变量:Godot 4.8 不支持**(协议无 set 消息 + `ScriptLanguage` 无 set 虚函数 + editor 面板伪对象 id=0 假象)。**member / global / autoload 变量能改**(用 `set_node_property`,真实 ObjectID)。✅ 4.8 已核对(4.8-stable 源码无协议变化);下次重查 = 4.9,见 `docs/pitfalls.md` #27。
 - `stack_frame_var.value` >1MiB 静默截断为 nil(标 `truncated`)。
 
 ## 边界验证

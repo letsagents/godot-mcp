@@ -23,7 +23,7 @@ dev 项目(`main.tscn`)默认无自定义脚本,没有自然错误源。**最简
 
 这本身会返回引导错误(见 case_scene_tree 的"无效 id"),**同时** game 侧触发:
 ```
-[ERROR] Condition "slot >= slot_max" is true. Returning: nullptr at ./core/object/object.h:912
+[ERROR] Condition "slot >= slot_max" is true. Returning: nullptr at ./core/object/object.h:920
   in get_instance()
 ```
 
@@ -34,7 +34,7 @@ dev 项目(`main.tscn`)默认无自定义脚本,没有自然错误源。**最简
 **预期**(刚被无效 id 触发):
 ```
 1 runtime error(s):
-[ERROR] Condition "slot >= slot_max" is true. Returning: nullptr at ./core/object/object.h:912
+[ERROR] Condition "slot >= slot_max" is true. Returning: nullptr at ./core/object/object.h:920
   in get_instance()
 ```
 - `clear=true`(默认)拉取即清空,下次只看新增。
@@ -47,6 +47,8 @@ dev 项目(`main.tscn`)默认无自定义脚本,没有自然错误源。**最简
 ---
 
 ## 跨版本关注点
+
+- ⚠️ `object.h` 的行号随版本漂移(4.7.2 = `:912`,4.8 = `:920`)—— 断言「`slot >= slot_max` / `get_instance` 出现在错误里」即可,别硬编码行号。
 
 - error 走 **debug 协议 `"error"` 消息**(不是 editor Output 面板,见 pitfalls #1)。
 - wire 格式 `OutputError`(`debugger_marshalls.cpp:101-149`):`[hr,min,sec,msec, file, func, line, error_cond, error_descr, warning, stack_elems*3, frames...]`。字段顺序变了 → `error_collector.push_error_data` 解析挂(有 `test_wire_parse.gd` 守门)。

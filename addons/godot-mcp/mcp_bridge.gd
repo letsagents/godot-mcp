@@ -792,9 +792,12 @@ func _handle_clear_breakpoints(call_id: int) -> void:
 
 # Wait for the game to hit a breakpoint. No command is sent — the game pushes
 # debug_enter when it pauses. If already paused, resolve immediately from cache.
+# Don't fail fast if the session isn't active yet: play_scene returns before
+# the game connects its debugger, so play_scene -> wait_for_breakpoint races.
+# _BREAKPOINT_WAIT_MS bounds the wait when no game ever starts.
 func _handle_wait_for_breakpoint(call_id: int, _args: Dictionary) -> void:
-	if debugger == null or not debugger.has_active_session():
-		_send_json({"type": "result", "id": call_id, "error": "no active game session — run the game from the editor (Play) first"})
+	if debugger == null:
+		_send_json({"type": "result", "id": call_id, "error": "debugger not available"})
 		return
 	if _debug_paused and not _last_debug_enter.is_empty():
 		_send_json({"type": "result", "id": call_id, "result": _last_debug_enter})

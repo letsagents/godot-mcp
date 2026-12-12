@@ -249,11 +249,11 @@
 
 ---
 
-## #23 ⚠️ `_setup_session` 在 4.7.1 Play 时**不触发**(断点重放陷阱)
+## #23 ⚠️ `_setup_session` 在 4.8 Play 时**不触发**(断点重放陷阱)
 
 **现象**:断点重放挂 `_setup_session`(新 session 建立 → 重放),`set_breakpoint` 后 `play_scene`,但 game 拿不到断点(`_ready` 直跑完,`wait_for_breakpoint` 超时)。
 
-**根因**(查源码):`_setup_session` 由 `create_session` 调(`editor_debugger_plugin.cpp:157`),而 `create_session` 只在 ① 新建 debugger tab(`editor_debugger_node.cpp:151`)② `add_debugger_plugin`(`:935`)时调。**Play 时 game 连的是现有 debugger(不新建 session)** —— `editor_debugger_node.cpp:405-410` 找一个 inactive debugger 复用并 `start()`。所以 `_setup_session` 不重新触发,挂在那里的重放/初始化对每次 Play **完全无效**。
+**根因**(查源码):`_setup_session` 由 `create_session` 调(`editor_debugger_plugin.cpp:157`),而 `create_session` 只在 ① 新建 debugger tab(`editor_debugger_node.cpp:151`)② `add_debugger_plugin`(`:935`)时调。**Play 时 game 连的是现有 debugger(不新建 session)** —— `editor_debugger_node.cpp:405-410` 找一个 inactive debugger 复用并 `start()`。所以 `_setup_session` 不重新触发,挂在那里的重放/初始化对每次 Play **完全无效**。✅ 4.8 已核对:`setup_session` 仍只由 `create_session` 调(`editor_debugger_plugin.cpp:153/156`),行为不变。
 
 **正解**:per-Play 同步改挂 `started` 信号(见 #24)。
 
@@ -279,11 +279,11 @@
 
 ---
 
-## #26 🚫 多线程步进不支持(Godot **4.7.1** 引擎层,纯 GDScript 插件绕不过)
+## #26 🚫 多线程步进不支持(Godot **4.8** 引擎层,纯 GDScript 插件绕不过)
 
 **想做的事**:断点命中在非主线程(`WorkerThreadPool` / `Thread`)时,step into/over/out 步进那个线程。
 
-**结论**:**Godot 4.7.1 引擎内部(C++)支持,但所有关键 API 都没 bind 到 GDScript,godot-mcp 作为纯 GDScript 插件无法实现。** ⚠️ **Godot 升级后此处必须重新核实** —— 若新版本给 `debug_data` 信号加了 thread_id 参数、或 bind 了 `send_message_threaded` / `select_thread`,本结论作废。✅ 4.7.2 已核对(维护版 57 项修复均为 bug fix,无 debugger/bind API 变化),结论沿用;下次核实 = 4.8。
+**结论**:**Godot 4.8 引擎内部(C++)支持,但所有关键 API 都没 bind 到 GDScript,godot-mcp 作为纯 GDScript 插件无法实现。** ⚠️ **Godot 升级后此处必须重新核实** —— 若新版本给 `debug_data` 信号加了 thread_id 参数、或 bind 了 `send_message_threaded` / `select_thread`,本结论作废。✅ 4.8 已核对(源码 4.8-stable:`debug_data` 仍只 emit `(msg, data)`、`send_message` 仍固定 `Thread::MAIN_ID`、thread 选择仍是 private 未 bind),结论沿用;4.7.2 为维护版无变化;下次核实 = 4.9。
 
 **根因(4.7.1 源码)**:
 - **读端(拿命中线程 thread_id)**:`ScriptEditorDebugger::_parse_message(msg, p_thread_id, data)` 参数里有 thread_id,但 `emit_signal("debug_data", msg, data)` 时**丢弃了**(`script_editor_debugger.cpp:984`);`breaked`/`stack_dump`/`stack_frame_vars`/`stack_frame_var` 信号**全部无 thread 参数`;`EditorDebuggerPlugin::_capture(message, data, session_id)` 也无 thread。→ GDScript 无法知道命中线程。
@@ -294,11 +294,11 @@
 
 ---
 
-## #27 🚫 运行时修改局部变量不支持(Godot **4.7.1** 协议+接口+marshalling 三层都缺)
+## #27 🚫 运行时修改局部变量不支持(Godot **4.8** 协议+接口+marshalling 三层都缺)
 
 **想做的事**:断点暂停时改某个函数 local 变量的值,继续跑看效果。
 
-**结论**:**Godot 4.7.1 没有任何写回暂停帧 local 变量的路径,纯 GDScript 插件无法实现** —— 连 Godot 自己的编辑器 Local 面板都改不了(伪对象 id=0)。⚠️ **Godot 升级后此处必须重新核实** —— 若新版本加了 `set_stack_frame_variable` 协议消息 / `ScriptLanguage::debug_set_stack_level_*` 虚函数,本结论作废。✅ 4.7.2 已核对(维护版 57 项修复均为 bug fix,无协议/bind API 变化),结论沿用;下次核实 = 4.8。
+**结论**:**Godot 4.8 没有任何写回暂停帧 local 变量的路径,纯 GDScript 插件无法实现** —— 连 Godot 自己的编辑器 Local 面板都改不了(伪对象 id=0)。⚠️ **Godot 升级后此处必须重新核实** —— 若新版本加了 `set_stack_frame_variable` 协议消息 / `ScriptLanguage::debug_set_stack_level_*` 虚函数,本结论作废。✅ 4.8 已核对(源码 4.8-stable:仍无 `set_stack_frame_variable` 协议消息、无 `debug_set_stack_level_*` 虚函数),结论沿用;4.7.2 为维护版无变化;下次核实 = 4.9。
 
 **根因(4.7.1 源码,三层全缺)**:
 - **协议层**:stock debug 消息只有 13 个(`step`/`next`/`out`/`continue`/`break`/`get_stack_dump`/`get_stack_frame_vars`/`reload_scripts`/`reload_all_scripts`/`breakpoint`/`set_skip_breakpoints`/`set_ignore_error_breaks`/`evaluate`,`remote_debugger.cpp:459-618`),**没有任何 `set_*` 变量消息**。
@@ -310,6 +310,26 @@
 - 函数 **local 变量**:**无法改**。
 - 对象 **member / global / autoload** 变量:**能改**,走 `set_node_property`(真实 ObjectID,现有工具)—— 这条路 Godot 支持(`SceneDebugger::_set_object_property` 对真实 ObjectID 生效)。
 - 要改 local 必须改 Godot C++ 源码(新协议消息 + `ScriptLanguage` set 虚函数 + GDScript 写 `CallLevel::stack[]`)+ 重新编译。
+
+---
+
+## #28 ⚠️ Godot 4.8 把 LSP warning 类型从消息前缀移到 `code` 字段
+
+**现象**:升级 4.8 后 `get_diagnostics` 的 warning 行不再显示 `[UNUSED_VARIABLE]` 标签,structuredContent 里 `code` 为空(4.7 正常)。
+
+**根因**:4.7 及更早的 GDScript LSP 把 warning 类型拼在 message 前缀(`"(WARNING_NAME): human text"`),LSP 的 `code` 字段为空;4.8 反过来 —— `code` 填类型名,message 变成纯人类可读文本。
+
+**正解**:`lsp_client.ts::convertDiagnostic` 先取 `d.code`,取不到再回退解析 `(NAME):` 前缀 —— 两种版本都能拿到 code。以后大版本升级再核对一次 LSP 字段语义(见 `tests/e2e/case_diagnostics.md`)。
+
+---
+
+## #29 ⚠️ `DirAccess.get_modified_time` 在 Godot 4.x 不存在(静默中止整个函数)
+
+**现象**:editor Output 面板出现 `SCRIPT ERROR: Invalid call. Nonexistent function 'get_modified_time' in base 'DirAccess'`(来自 `mcp_assets.gd::_prune_temp`);工具本身仍返回成功,所以从 MCP 返回值看不出来 —— 但临时文件的滚动清理实际一直没生效。
+
+**根因**:`FileAccess.get_modified_time(path)` 才是 ClassDB 绑定的静态方法(`core/io/file_access.cpp`,`ClassDB::bind_static_method("FileAccess", …)`);`DirAccess` 没有该方法(Godot 4.x 都没有)。GDScript 调不存在的方法会抛 SCRIPT ERROR 并**中止当前函数**,不会让调用方报错。
+
+**正解**:用 `FileAccess.get_modified_time("user://" + fname)`(`mcp_runtime.gd::_prune_temp` 一直是这么写的)。排查 `@tool` 静默失败先看 editor Output(红线 #10)。
 
 ---
 

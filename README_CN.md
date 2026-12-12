@@ -36,7 +36,7 @@ AI 写 Godot 代码 → 运行游戏 → 拿到**运行时反馈** → 据此改
 
 > ⚠️ 断点打在 `_ready` 上 set→play→wait 可能同步来不及(`_ready` 瞬间跑完);持续代码(`_process` / 事件 / 循环)正常,调 `_ready` 用 `break_execution`。详见 `docs/pitfalls.md` #25。
 >
-> ⚠️ 引擎层不支持(Godot **4.7.x** 全系 —— 已对照 4.7.2 核查,无 debugger API 变化;下个大版本再重查):**多线程步进**、**修改函数局部变量**(member / global / autoload 变量已能用 `set_node_property` 改)。详见 `docs/pitfalls.md` #26/#27。
+> ⚠️ 引擎层不支持(Godot **4.8** —— 已对照 4.8 stable 核查,无 debugger API 变化;下个大版本再重查):**多线程步进**、**修改函数局部变量**(member / global / autoload 变量已能用 `set_node_property` 改)。详见 `docs/pitfalls.md` #26/#27。
 
 ---
 

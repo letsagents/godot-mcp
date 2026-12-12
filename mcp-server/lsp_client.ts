@@ -21,7 +21,7 @@ export type Diagnostic = {
   end_line?: number; // 1-based
   end_column?: number; // 1-based
   severity: "error" | "warning";
-  code: string; // warning type name (parsed from "(NAME):" prefix), else ""
+  code: string; // warning type name (e.g. UNUSED_VARIABLE), else ""
   message: string;
 };
 
@@ -113,7 +113,10 @@ class LspClient {
       sock.once("connect", () => {
         sock.removeListener("error", onError);
         this.socket = sock;
-        sock.on("data", (chunk) => this.onData(chunk));
+        // @types/node 26 types data as Buffer | string; normalize (no encoding set).
+        sock.on("data", (chunk) =>
+          this.onData(typeof chunk === "string" ? Buffer.from(chunk) : chunk)
+        );
         sock.on("close", () => {
           // Only treat as "our" close if this is still the current socket —
           // a previously-ended socket's delayed close event must not wipe a
@@ -232,9 +235,12 @@ function convertDiagnostic(d: any): Diagnostic {
   const start = d.range?.start ?? {};
   const end = d.range?.end ?? {};
   const message = String(d.message ?? "");
-  // Warnings look like "(WARNING_NAME): human text" — extract the code.
+  // 4.8+ puts the warning type in `code`, dropping the "(NAME):" prefix;
+  // 4.7- only has the prefix (its `code` is 0). Prefer `code`, else prefix.
+  const rawCode = typeof d.code === "string" ? d.code.trim() : "";
+  const lspCode = rawCode !== "" && rawCode !== "0" ? rawCode : "";
   const wm = /^\(([^)]+)\)/.exec(message);
-  const code = wm ? wm[1] : "";
+  const code = lspCode || (wm ? wm[1] : "");
   return {
     line: (start.line ?? 0) + 1,
     column: (start.character ?? 0) + 1,

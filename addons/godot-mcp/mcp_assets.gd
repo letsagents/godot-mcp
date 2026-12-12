@@ -437,7 +437,8 @@ func _prune_temp(prefix: String, ext: String) -> void:
 	var fname: String = dir.get_next()
 	while fname != "":
 		if not dir.current_is_dir() and fname.begins_with(prefix) and fname.ends_with(ext):
-			files.append([fname, int(dir.get_modified_time(fname))])
+			# FileAccess.get_modified_time is the bound API — DirAccess has none (4.x).
+			files.append([fname, int(FileAccess.get_modified_time("user://" + fname))])
 		fname = dir.get_next()
 	dir.list_dir_end()
 	if files.size() <= _TEMP_KEEP:
